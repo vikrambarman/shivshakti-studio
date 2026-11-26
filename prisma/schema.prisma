@@ -1,0 +1,213 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum UserRole {
+  ADMIN
+  MANAGER
+  DEVELOPER
+  CLIENT
+}
+
+enum ProjectStatus {
+  DRAFT
+  PROPOSED
+  IN_PROGRESS
+  QA_TESTING
+  DEPLOYED
+  ON_HOLD
+}
+
+enum InvoiceStatus {
+  PENDING
+  PAID
+  FAILED
+  CANCELLED
+}
+
+enum BillingCycle {
+  ONE_TIME
+  MONTHLY
+  ANNUALLY
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String? @db.Text
+  access_token      String? @db.Text
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String? @db.Text
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+model User {
+  id            String    @id @default(cuid())
+  name          String?
+  email         String?   @unique
+  emailVerified DateTime?
+  image         String?
+  passwordHash  String?
+  role          UserRole  @default(CLIENT)
+  isActive      Boolean   @default(true)
+
+  accounts      Account[]
+  sessions      Session[]
+  client        Client?   @relation(fields: [clientId], references: [id])
+  clientId      String?
+
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+}
+
+model Client {
+  id              String   @id @default(cuid())
+  companyName     String
+  contactPerson   String
+  email           String   @unique
+  phone           String
+  gstin           String?
+  address         String?
+  city            String?  @default("Ambikapur")
+  state           String?
+  pincode         String?
+
+  users           User[]
+  projects        Project[]
+  subscriptions   ClientSubscription[]
+  invoices        Invoice[]
+  documents       Document[]
+
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+model MasterService {
+  id            String       @id @default(cuid())
+  name          String
+  description   String?
+  category      String       // Hosting, AMC, ThirdParty, Development
+  basePrice     Float        // Client-facing price
+  internalCost  Float        // Your actual cost
+  billingCycle  BillingCycle
+  isActive      Boolean      @default(true)
+
+  subscriptions ClientSubscription[]
+
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+}
+
+model ClientSubscription {
+  id              String    @id @default(cuid())
+  clientId        String
+  client          Client    @relation(fields: [clientId], references: [id], onDelete: Cascade)
+
+  masterServiceId String
+  masterService   MasterService @relation(fields: [masterServiceId], references: [id])
+
+  customPrice     Float?
+  startDate       DateTime
+  expiryDate      DateTime
+  isActive        Boolean   @default(true)
+  autoRenew       Boolean   @default(true)
+
+  metaData        Json?     // Domain name, VPS IP, etc.
+
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  @@index([expiryDate])
+  @@index([clientId])
+}
+
+model Project {
+  id            String        @id @default(cuid())
+  clientId      String
+  client        Client        @relation(fields: [clientId], references: [id], onDelete: Cascade)
+
+  name          String
+  description   String?
+  techStack     String?
+  status        ProjectStatus @default(DRAFT)
+  startDate     DateTime?
+  endDate       DateTime?
+
+  blueprint     Json?
+  proposalData  Json?
+
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  @@index([clientId])
+}
+
+model Document {
+  id            String   @id @default(cuid())
+  clientId      String
+  client        Client   @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  projectId     String?
+
+  title         String
+  fileUrl       String
+  fileType      String   // pdf, docx, png
+  type          String   // SRS, Manual, Contract, Invoice
+  size          Int?
+
+  createdAt     DateTime @default(now())
+}
+
+model Invoice {
+  id                String        @id @default(cuid())
+  clientId          String
+  client            Client        @relation(fields: [clientId], references: [id], onDelete: Cascade)
+
+  invoiceNumber     String        @unique
+  amount            Float
+  gstAmount         Float         @default(0)
+  totalAmount       Float
+
+  cashfreeOrderId   String?       @unique
+  paymentStatus     InvoiceStatus @default(PENDING)
+  paidAt            DateTime?
+
+  lineItems         Json
+  notes             String?
+
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+
+  @@index([clientId])
+  @@index([paymentStatus])
+}
