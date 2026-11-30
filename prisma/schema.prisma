@@ -8,6 +8,8 @@ datasource db {
   directUrl = env("DIRECT_URL")
 }
 
+// ================= ENUMS =================
+
 enum UserRole {
   ADMIN
   MANAGER
@@ -24,11 +26,17 @@ enum ProjectStatus {
   ON_HOLD
 }
 
-enum InvoiceStatus {
+enum MilestoneStatus {
   PENDING
-  PAID
-  FAILED
-  CANCELLED
+  IN_PROGRESS
+  COMPLETED
+}
+
+enum ProposalStatus {
+  DRAFT
+  SENT
+  APPROVED
+  REJECTED
 }
 
 enum BillingCycle {
@@ -36,6 +44,44 @@ enum BillingCycle {
   MONTHLY
   ANNUALLY
 }
+
+enum InvoiceStatus {
+  PENDING
+  PARTIALLY_PAID
+  PAID
+  FAILED
+  CANCELLED
+  REFUNDED
+}
+
+enum InvoiceType {
+  PROJECT
+  SUBSCRIPTION_RENEWAL
+  MIXED
+}
+
+enum PaymentStatus {
+  PENDING
+  SUCCESS
+  FAILED
+  USER_DROPPED
+  REFUNDED
+}
+
+enum PaymentMethod {
+  UPI
+  CARD
+  NETBANKING
+  WALLET
+  EMI
+  PAYLATER
+  CASH
+  BANK_TRANSFER
+  CHEQUE
+  UNKNOWN
+}
+
+// ================= AUTH =================
 
 model Account {
   id                String  @id @default(cuid())
@@ -82,132 +128,499 @@ model User {
   role          UserRole  @default(CLIENT)
   isActive      Boolean   @default(true)
 
-  accounts      Account[]
-  sessions      Session[]
-  client        Client?   @relation(fields: [clientId], references: [id])
-  clientId      String?
+  accounts Account[]
+  sessions Session[]
+  client   Client?   @relation(fields: [clientId], references: [id])
+  clientId String?
 
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
+// ================= CRM =================
+
 model Client {
-  id              String   @id @default(cuid())
-  companyName     String
-  contactPerson   String
-  email           String   @unique
-  phone           String
-  gstin           String?
-  address         String?
-  city            String?  @default("Ambikapur")
-  state           String?
-  pincode         String?
+  id            String  @id @default(cuid())
+  companyName   String
+  contactPerson String
+  email         String  @unique
+  phone         String
+  gstin         String?
+  address       String?
+  city          String? @default("Ambikapur")
+  state         String?
+  pincode       String?
 
-  users           User[]
-  projects        Project[]
-  subscriptions   ClientSubscription[]
-  invoices        Invoice[]
-  documents       Document[]
+  users         User[]
+  projects      Project[]
+  proposals     Proposal[]
+  subscriptions ClientSubscription[]
+  invoices      Invoice[]
+  documents     Document[]
 
-  createdAt       DateTime @default(now())
-  updatedAt       DateTime @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
 model MasterService {
-  id            String       @id @default(cuid())
-  name          String
-  description   String?
-  category      String       // Hosting, AMC, ThirdParty, Development
-  basePrice     Float        // Client-facing price
-  internalCost  Float        // Your actual cost
-  billingCycle  BillingCycle
-  isActive      Boolean      @default(true)
+  id           String       @id @default(cuid())
+  name         String
+  description  String?
+  category     String
+  basePrice    Float
+  internalCost Float
+  billingCycle BillingCycle
+  isActive     Boolean      @default(true)
 
   subscriptions ClientSubscription[]
+  invoiceItems  InvoiceItem[]
 
-  createdAt     DateTime     @default(now())
-  updatedAt     DateTime     @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
 model ClientSubscription {
-  id              String    @id @default(cuid())
+  id              String        @id @default(cuid())
   clientId        String
-  client          Client    @relation(fields: [clientId], references: [id], onDelete: Cascade)
-
+  client          Client        @relation(fields: [clientId], references: [id], onDelete: Cascade)
   masterServiceId String
   masterService   MasterService @relation(fields: [masterServiceId], references: [id])
 
-  customPrice     Float?
-  startDate       DateTime
-  expiryDate      DateTime
-  isActive        Boolean   @default(true)
-  autoRenew       Boolean   @default(true)
+  customPrice Float?
+  startDate   DateTime
+  expiryDate  DateTime
+  isActive    Boolean  @default(true)
+  autoRenew   Boolean  @default(true)
+  metaData    Json?
 
-  metaData        Json?     // Domain name, VPS IP, etc.
+  invoiceItems InvoiceItem[]
+  reminders    RenewalReminder[]
 
-  createdAt       DateTime  @default(now())
-  updatedAt       DateTime  @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   @@index([expiryDate])
   @@index([clientId])
 }
 
+model RenewalReminder {
+  id             String             @id @default(cuid())
+  subscriptionId String
+  subscription   ClientSubscription @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
+  stage          Int // 30 | 15 | 5 | 0 days before expiry
+  periodKey      String // expiry date (yyyy-mm-dd) -> same cycle me dobara email nahi
+  channel        String             @default("EMAIL")
+  sentAt         DateTime           @default(now())
+
+  @@unique([subscriptionId, stage, periodKey])
+}
+
+// ================= DELIVERY =================
+
 model Project {
-  id            String        @id @default(cuid())
-  clientId      String
-  client        Client        @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  id           String        @id @default(cuid())
+  clientId     String
+  client       Client        @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  name         String
+  description  String?
+  techStack    String?
+  status       ProjectStatus @default(DRAFT)
+  startDate    DateTime?
+  endDate      DateTime?
+  blueprint    Json?
+  proposalData Json?
 
-  name          String
-  description   String?
-  techStack     String?
-  status        ProjectStatus @default(DRAFT)
-  startDate     DateTime?
-  endDate       DateTime?
+  milestones Milestone[]
+  documents  Document[]
+  invoices   Invoice[]
 
-  blueprint     Json?
-  proposalData  Json?
-
-  createdAt     DateTime      @default(now())
-  updatedAt     DateTime      @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   @@index([clientId])
+}
+
+model Milestone {
+  id          String          @id @default(cuid())
+  projectId   String
+  project     Project         @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  title       String
+  description String?
+  order       Int
+  status      MilestoneStatus @default(PENDING)
+  dueDate     DateTime?
+  completedAt DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([projectId])
 }
 
 model Document {
-  id            String   @id @default(cuid())
-  clientId      String
-  client        Client   @relation(fields: [clientId], references: [id], onDelete: Cascade)
-  projectId     String?
+  id        String   @id @default(cuid())
+  clientId  String
+  client    Client   @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  projectId String?
+  project   Project? @relation(fields: [projectId], references: [id], onDelete: SetNull)
 
-  title         String
-  fileUrl       String
-  fileType      String   // pdf, docx, png
-  type          String   // SRS, Manual, Contract, Invoice
-  size          Int?
+  title    String
+  fileUrl  String
+  fileType String
+  type     String
+  size     Int?
 
-  createdAt     DateTime @default(now())
-}
-
-model Invoice {
-  id                String        @id @default(cuid())
-  clientId          String
-  client            Client        @relation(fields: [clientId], references: [id], onDelete: Cascade)
-
-  invoiceNumber     String        @unique
-  amount            Float
-  gstAmount         Float         @default(0)
-  totalAmount       Float
-
-  cashfreeOrderId   String?       @unique
-  paymentStatus     InvoiceStatus @default(PENDING)
-  paidAt            DateTime?
-
-  lineItems         Json
-  notes             String?
-
-  createdAt         DateTime      @default(now())
-  updatedAt         DateTime      @updatedAt
+  createdAt DateTime @default(now())
 
   @@index([clientId])
-  @@index([paymentStatus])
+  @@index([projectId])
+}
+
+model Proposal {
+  id           String         @id @default(cuid())
+  clientId     String
+  client       Client         @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  title        String
+  status       ProposalStatus @default(DRAFT)
+  subtotal     Float          @default(0)
+  taxRate      Float          @default(18)
+  taxAmount    Float          @default(0)
+  totalAmount  Float          @default(0)
+  timelineDays Int            @default(0)
+  notes        String?
+  lineItems    Json
+
+  invoices Invoice[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([clientId])
+  @@index([status])
+}
+
+// ================= BILLING =================
+
+model Invoice {
+  id            String    @id @default(cuid())
+  invoiceNumber String    @unique
+  clientId      String
+  client        Client    @relation(fields: [clientId], references: [id], onDelete: Restrict)
+  projectId     String?
+  project       Project?  @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  proposalId    String?
+  proposal      Proposal? @relation(fields: [proposalId], references: [id], onDelete: SetNull)
+
+  type        InvoiceType   @default(MIXED)
+  status      InvoiceStatus @default(PENDING)
+  currency    String        @default("INR")
+  subtotal    Float
+  taxRate     Float         @default(18)
+  taxAmount   Float         @default(0)
+  totalAmount Float
+  amountPaid  Float         @default(0)
+
+  issuedAt    DateTime  @default(now())
+  dueDate     DateTime?
+  paidAt      DateTime?
+  cancelledAt DateTime?
+
+  cashfreeOrderId          String?   @unique
+  cashfreePaymentSessionId String?   @db.Text
+  cashfreeOrderExpiresAt   DateTime?
+
+  notes String?
+
+  items    InvoiceItem[]
+  payments Payment[]
+  receipts Receipt[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([clientId])
+  @@index([status])
+  @@index([dueDate])
+}
+
+model InvoiceItem {
+  id          String  @id @default(cuid())
+  invoiceId   String
+  invoice     Invoice @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  description String
+  category    String?
+
+  quantity  Int   @default(1)
+  unitPrice Float
+  amount    Float
+
+  // Renewal linkage (kis service ka renewal hai)
+  subscriptionId  String?
+  subscription    ClientSubscription? @relation(fields: [subscriptionId], references: [id], onDelete: SetNull)
+  masterServiceId String?
+  masterService   MasterService?      @relation(fields: [masterServiceId], references: [id], onDelete: SetNull)
+
+  billingCycle BillingCycle @default(ONE_TIME)
+  periodStart  DateTime?
+  periodEnd    DateTime?
+  metaData     Json?
+
+  @@index([invoiceId])
+  @@index([subscriptionId])
+}
+
+model Payment {
+  id        String  @id @default(cuid())
+  invoiceId String
+  invoice   Invoice @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+
+  amount   Float
+  currency String        @default("INR")
+  status   PaymentStatus @default(PENDING)
+  method   PaymentMethod @default(UNKNOWN)
+
+  cashfreeOrderId   String?
+  cashfreePaymentId String? @unique
+  gatewayReference  String?
+  errorCode         String?
+  errorDescription  String?
+  rawPayload        Json?
+
+  source    String? // WEBHOOK | RETURN_VERIFY | MANUAL_SYNC | OFFLINE
+  settledAt DateTime?
+  createdAt DateTime  @default(now())
+
+  receipts Receipt[]
+
+  @@index([invoiceId])
+  @@index([cashfreeOrderId])
+}
+
+model Receipt {
+  id            String  @id @default(cuid())
+  receiptNumber String  @unique
+  invoiceId     String
+  invoice       Invoice @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  paymentId     String
+  payment       Payment @relation(fields: [paymentId], references: [id], onDelete: Cascade)
+
+  amount    Float
+  taxAmount Float    @default(0)
+  issuedAt  DateTime @default(now())
+  snapshot  Json
+
+  @@index([invoiceId])
+}
+
+// Webhook idempotency ledger
+model PaymentEvent {
+  id              String   @id @default(cuid())
+  eventId         String   @unique
+  type            String
+  payload         Json
+  processed       Boolean  @default(false)
+  processingError String?
+  createdAt       DateTime @default(now())
+
+  @@index([type])
+}
+
+// Atomic counters for invoice/receipt numbering
+model Counter {
+  id        String   @id // INVOICE:2026-27 | RECEIPT:2026-27
+  value     Int      @default(0)
+  updatedAt DateTime @updatedAt
+}
+
+// ================= TEAM & AUDIT =================
+
+enum TeamInviteStatus {
+  PENDING
+  ACCEPTED
+  EXPIRED
+  REVOKED
+}
+
+model TeamInvite {
+  id        String           @id @default(cuid())
+  email     String
+  role      UserRole
+  status    TeamInviteStatus @default(PENDING)
+  token     String           @unique
+  invitedBy String
+  message   String?
+
+  expiresAt  DateTime
+  acceptedAt DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([email])
+  @@index([token])
+}
+
+model AuditLog {
+  id        String    @id @default(cuid())
+  actorId   String? // null = system/cron
+  actorName String?
+  actorRole UserRole?
+
+  action     String // "invoice.create", "payment.record", "user.role_change"
+  entityType String // "Invoice", "User", "Client", "Setting"
+  entityId   String?
+  metadata   Json? // before/after snapshots, amounts, etc.
+
+  ipAddress String?
+  userAgent String?
+
+  createdAt DateTime @default(now())
+
+  @@index([actorId])
+  @@index([action])
+  @@index([entityType, entityId])
+  @@index([createdAt])
+}
+
+// Key-value settings store (env vars override these)
+model SystemSetting {
+  key         String   @id
+  value       String   @db.Text
+  category    String // "general" | "billing" | "email" | "notifications"
+  description String?
+  updatedBy   String?
+  updatedAt   DateTime @updatedAt
+
+  @@index([category])
+}
+
+
+// ================= MARKETING =================
+
+model Lead {
+  id          String   @id @default(cuid())
+  name        String
+  email       String
+  phone       String
+  companyName String?
+  message     String?
+  source      String   @default("website") // website, referral, etc.
+  status      String   @default("NEW")     // NEW, CONTACTED, CONVERTED, LOST
+  assignedTo  String?  // User ID (staff)
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([status])
+  @@index([email])
+}
+
+
+
+// ================= AUTH & SECURITY =================
+
+enum OtpPurpose {
+  LOGIN_2FA
+  PASSWORD_RESET
+  EMAIL_VERIFY
+}
+
+model OtpToken {
+  id        String     @id @default(cuid())
+  email     String
+  code      String
+  purpose   OtpPurpose
+  used      Boolean    @default(false)
+  expiresAt DateTime
+  
+  createdAt DateTime   @default(now())
+
+  @@index([email, purpose])
+  @@index([code])
+}
+
+
+
+
+
+// ================= SERVICES RATE CARD (CMS) =================
+
+model Industry {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  name        String
+  shortName   String
+  description String
+  iconKey     String   @default("package")
+  accent      String   @default("#6366F1")
+  websiteBase Float
+  includedPages Int    @default(6)
+  modules     Json     // string[]
+  isActive    Boolean  @default(true)
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([isActive, sortOrder])
+}
+
+model RateAddon {
+  id          String   @id @default(cuid())
+  key         String   @unique
+  name        String
+  description String
+  iconKey     String   @default("package")
+  accent      String   @default("#2DD4BF")
+  websitePrice Float
+  appPrice     Float
+  comboPrice   Float
+  defaultOn    Boolean  @default(false)
+  isActive     Boolean  @default(true)
+  sortOrder    Int      @default(0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([isActive, sortOrder])
+}
+
+model DesignTier {
+  id          String   @id @default(cuid())
+  key         String   @unique
+  name        String
+  description String
+  multiplier  Float
+  accent      String   @default("#A855F7")
+  isActive    Boolean  @default(true)
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model MaintenancePlan {
+  id          String   @id @default(cuid())
+  key         String   @unique
+  name        String
+  description String
+  monthly     Float
+  isActive    Boolean  @default(true)
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model ServicesConfig {
+  id             String   @id @default("singleton")
+  gstRate        Float    @default(0.18)
+  appFactor      Float    @default(3.4)
+  comboFactor    Float    @default(0.78)
+  rushUplift     Float    @default(0.25)
+  heroHeadline   String   @default("Build the exact")
+  heroHighlight  String   @default("software your business")
+  heroTail       String   @default("actually needs.")
+  heroSub        String   @default("")
+  solutions      Json     // SolutionMeta[]
+  scaleStops     Json     // ScaleStop[]
+  process        Json     // {title,copy}[]
+  faqs           Json     // {q,a}[]
+  updatedAt      DateTime @updatedAt
 }

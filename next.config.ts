@@ -9,6 +9,13 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  experimental: {
+    optimizePackageImports: ["lucide-react", "date-fns"],
+  },
+  images: {
+    formats: ["image/avif", "image/webp"],
+  },
+  compress: true,
 };
 
 export default nextConfig;

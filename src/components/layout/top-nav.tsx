@@ -2,6 +2,7 @@
 
 import { Bell, Search } from "lucide-react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { ThemeToggle } from "@/components/theme/theme-toggle";
 
 interface TopNavProps {
   userName: string;
@@ -32,11 +33,16 @@ export function TopNav({ userName, userEmail }: TopNavProps) {
 
       {/* Right side */}
       <div className="flex items-center gap-4">
+        {/* Notification Button */}
         <button className="relative rounded-lg p-2 text-white/70 transition-colors hover:bg-white/5 hover:text-white">
           <Bell className="h-5 w-5" />
           <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-pink-500" />
         </button>
 
+        {/* ✅ FIX: ThemeToggle ko button ke bahar, sibling ke roop me rakha gaya hai */}
+        <ThemeToggle />
+
+        {/* User Profile */}
         <div className="flex items-center gap-3">
           <Avatar className="h-9 w-9 border border-white/10">
             <AvatarFallback className="gradient-button text-xs font-bold text-white">
