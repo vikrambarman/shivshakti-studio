@@ -1,6 +1,5 @@
 import { auth } from "@/lib/auth";
 import { redirect } from "next/navigation";
-import { DashboardShell } from "@/components/layout/dashboard-shell";
 import { db } from "@/lib/db";
 import { Button } from "@/components/ui/button";
 import { Plus, FolderKanban } from "lucide-react";
@@ -32,7 +31,7 @@ export default async function AdminProjectsPage() {
   };
 
   return (
-    <DashboardShell>
+    <>
       <div className="space-y-6 page-transition">
         <div className="flex items-center justify-between">
           <div>
@@ -91,6 +90,6 @@ export default async function AdminProjectsPage() {
           </div>
         )}
       </div>
-    </DashboardShell>
+    </>
   );
 }

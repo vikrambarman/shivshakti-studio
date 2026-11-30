@@ -1,6 +1,5 @@
 import { auth } from "@/lib/auth";
 import { redirect, notFound } from "next/navigation";
-import { DashboardShell } from "@/components/layout/dashboard-shell";
 import { db } from "@/lib/db";
 import { formatDate } from "@/lib/utils";
 import { CheckCircle, Circle, Clock, FileText } from "lucide-react";
@@ -30,7 +29,7 @@ export default async function ClientProjectDetailPage({ params }: { params: { id
   const progress = totalMilestones > 0 ? (completedMilestones / totalMilestones) * 100 : 0;
 
   return (
-    <DashboardShell>
+    <>
       <div className="max-w-4xl mx-auto space-y-6 page-transition">
         <div>
           <h1 className="text-3xl font-bold text-white">{project.name}</h1>
@@ -118,6 +117,6 @@ export default async function ClientProjectDetailPage({ params }: { params: { id
           </div>
         )}
       </div>
-    </DashboardShell>
+    </>
   );
 }

@@ -1,6 +1,5 @@
 import { auth } from "@/lib/auth";
 import { redirect } from "next/navigation";
-import { DashboardShell } from "@/components/layout/dashboard-shell";
 import { db } from "@/lib/db";
 import { Button } from "@/components/ui/button";
 import { Plus, Trash2 } from "lucide-react";
@@ -17,7 +16,7 @@ export default async function CatalogPage() {
   });
 
   return (
-    <DashboardShell>
+    <>
       <div className="space-y-6 page-transition">
         <div className="flex items-center justify-between">
           <div>
@@ -74,6 +73,6 @@ export default async function CatalogPage() {
           )}
         </div>
       </div>
-    </DashboardShell>
+    </>
   );
 }

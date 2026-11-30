@@ -1,6 +1,5 @@
 import { auth } from "@/lib/auth";
 import { redirect, notFound } from "next/navigation";
-import { DashboardShell } from "@/components/layout/dashboard-shell";
 import { db } from "@/lib/db";
 import { Button } from "@/components/ui/button";
 import { formatDate } from "@/lib/utils";
@@ -28,7 +27,7 @@ export default async function AdminProjectDetailPage({ params }: { params: { id:
   const progress = totalMilestones > 0 ? (completedMilestones / totalMilestones) * 100 : 0;
 
   return (
-    <DashboardShell>
+    <>
       <div className="max-w-6xl mx-auto space-y-6 page-transition">
         {/* Header */}
         <div className="flex items-center justify-between">
@@ -160,6 +159,6 @@ export default async function AdminProjectDetailPage({ params }: { params: { id:
           </div>
         </div>
       </div>
-    </DashboardShell>
+    </>
   );
 }

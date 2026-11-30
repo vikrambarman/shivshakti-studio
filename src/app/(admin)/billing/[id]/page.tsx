@@ -1,7 +1,6 @@
 import { notFound, redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { DashboardShell } from "@/components/layout/dashboard-shell";
 import { InvoiceDetail } from "@/components/billing/invoice-detail";
 import { InvoiceAdminActions } from "@/components/billing/invoice-admin-actions";
 import { PayInvoiceButton } from "@/components/billing/pay-invoice-button";
@@ -26,7 +25,7 @@ export default async function AdminInvoicePage({ params }: { params: Promise<{ i
   const due = Math.max(0, invoice.totalAmount - invoice.amountPaid);
 
   return (
-    <DashboardShell>
+    <>
       <div className="page-transition mx-auto max-w-4xl space-y-6">
         <h1 className="text-3xl font-bold text-white">Invoice Detail</h1>
 
@@ -54,6 +53,6 @@ export default async function AdminInvoicePage({ params }: { params: Promise<{ i
           />
         )}
       </div>
-    </DashboardShell>
+    </>
   );
 }

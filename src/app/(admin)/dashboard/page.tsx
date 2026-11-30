@@ -1,7 +1,6 @@
 import { auth } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
-import { DashboardShell } from "@/components/layout/dashboard-shell";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Users, FolderKanban, Receipt, TrendingUp, Clock, CheckCircle2 } from "lucide-react";
 import { formatCurrency, formatDate } from "@/lib/utils";
@@ -83,7 +82,7 @@ export default async function AdminDashboardPage() {
   ];
 
   return (
-    <DashboardShell>
+    <>
       <div className="space-y-6 page-transition">
         <div>
           <h1 className="text-3xl font-bold text-white">Dashboard</h1>
@@ -209,6 +208,6 @@ export default async function AdminDashboardPage() {
           </CardContent>
         </Card>
       </div>
-    </DashboardShell>
+    </>
   );
 }

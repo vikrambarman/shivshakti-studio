@@ -1,7 +1,6 @@
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { DashboardShell } from "@/components/layout/dashboard-shell";
 import { RenewSubscriptions } from "@/components/billing/renew-subscriptions";
 import { subscriptionHealth, daysUntil } from "@/lib/services/billing-cycle";
 
@@ -30,7 +29,7 @@ export default async function ClientSubscriptionsPage() {
   }));
 
   return (
-    <DashboardShell>
+    <>
       <div className="page-transition space-y-6">
         <div>
           <h1 className="text-3xl font-bold text-white">My Services</h1>
@@ -40,6 +39,6 @@ export default async function ClientSubscriptionsPage() {
         </div>
         <RenewSubscriptions subscriptions={rows} />
       </div>
-    </DashboardShell>
+    </>
   );
 }

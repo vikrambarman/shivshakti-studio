@@ -1,6 +1,5 @@
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
-import { DashboardShell } from "@/components/layout/dashboard-shell";
 import { SettingsNav } from "@/components/settings/settings-nav";
 
 export default async function SettingsLayout({ children }: { children: React.ReactNode }) {
@@ -9,7 +8,7 @@ export default async function SettingsLayout({ children }: { children: React.Rea
   if (session.user.role === "CLIENT") redirect("/overview");
 
   return (
-    <DashboardShell>
+    <>
       <div className="page-transition space-y-6">
         <div>
           <h1 className="text-3xl font-bold text-white">Settings</h1>
@@ -18,6 +17,6 @@ export default async function SettingsLayout({ children }: { children: React.Rea
         <SettingsNav />
         {children}
       </div>
-    </DashboardShell>
+    </>
   );
 }

@@ -2,7 +2,6 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { DashboardShell } from "@/components/layout/dashboard-shell";
 import { InvoiceStatusBadge } from "@/components/billing/invoice-status-badge";
 import { formatMoney } from "@/lib/money";
 import { formatDate } from "@/lib/utils";
@@ -21,7 +20,7 @@ export default async function ClientInvoicesPage() {
   const totalPaid = invoices.reduce((sum, i) => sum + i.amountPaid, 0);
 
   return (
-    <DashboardShell>
+    <>
       <div className="page-transition space-y-6">
         <div>
           <h1 className="text-3xl font-bold text-white">Invoices & Payments</h1>
@@ -71,6 +70,6 @@ export default async function ClientInvoicesPage() {
           {invoices.length === 0 && <p className="p-8 text-center text-white/50">Koi invoice nahi hai.</p>}
         </div>
       </div>
-    </DashboardShell>
+    </>
   );
 }

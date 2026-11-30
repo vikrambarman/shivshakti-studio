@@ -1,10 +1,9 @@
-import { DashboardShell } from "@/components/layout/dashboard-shell";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { FolderKanban, Package, Receipt } from "lucide-react";
 
 export default function ClientOverviewPage() {
   return (
-    <DashboardShell>
+    <>
       <div className="space-y-6">
         <div>
           <h1 className="text-3xl font-bold text-white">My Portal</h1>
@@ -54,6 +53,6 @@ export default function ClientOverviewPage() {
           </Card>
         </div>
       </div>
-    </DashboardShell>
+    </>
   );
 }

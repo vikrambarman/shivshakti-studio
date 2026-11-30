@@ -1,6 +1,5 @@
 import { auth } from "@/lib/auth";
 import { redirect, notFound } from "next/navigation";
-import { DashboardShell } from "@/components/layout/dashboard-shell";
 import { db } from "@/lib/db";
 import { Button } from "@/components/ui/button";
 import { formatCurrency, formatDate } from "@/lib/utils";
@@ -23,7 +22,7 @@ export default async function ClientProposalPage({ params }: { params: { id: str
   const lineItems = proposal.lineItems as any[];
 
   return (
-    <DashboardShell>
+    <>
       <div className="max-w-4xl mx-auto space-y-6 page-transition">
         <div className="flex items-center justify-between">
           <div>
@@ -114,6 +113,6 @@ export default async function ClientProposalPage({ params }: { params: { id: str
           )}
         </div>
       </div>
-    </DashboardShell>
+    </>
   );
 }

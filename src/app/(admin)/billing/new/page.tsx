@@ -1,7 +1,6 @@
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { DashboardShell } from "@/components/layout/dashboard-shell";
 import { CreateInvoiceForm } from "@/components/billing/create-invoice-form";
 
 export default async function NewInvoicePage() {
@@ -31,7 +30,7 @@ export default async function NewInvoicePage() {
   ]);
 
   return (
-    <DashboardShell>
+    <>
       <div className="page-transition mx-auto max-w-4xl space-y-6">
         <div>
           <h1 className="text-3xl font-bold text-white">New Invoice</h1>
@@ -57,6 +56,6 @@ export default async function NewInvoicePage() {
           }))}
         />
       </div>
-    </DashboardShell>
+    </>
   );
 }

@@ -1,6 +1,5 @@
 import { auth } from "@/lib/auth";
 import { redirect } from "next/navigation";
-import { DashboardShell } from "@/components/layout/dashboard-shell";
 import { db } from "@/lib/db";
 import { FolderKanban } from "lucide-react";
 import { formatDate } from "@/lib/utils";
@@ -34,7 +33,7 @@ export default async function ClientProjectsPage() {
   };
 
   return (
-    <DashboardShell>
+    <>
       <div className="space-y-6 page-transition">
         <div>
           <h1 className="text-3xl font-bold text-white">My Projects</h1>
@@ -91,6 +90,6 @@ export default async function ClientProjectsPage() {
           </div>
         )}
       </div>
-    </DashboardShell>
+    </>
   );
 }

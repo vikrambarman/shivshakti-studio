@@ -1,6 +1,5 @@
 import { auth } from "@/lib/auth";
 import { redirect } from "next/navigation";
-import { DashboardShell } from "@/components/layout/dashboard-shell";
 import { db } from "@/lib/db";
 import { formatCurrency, formatDate } from "@/lib/utils";
 import Link from "next/link";
@@ -26,7 +25,7 @@ export default async function ClientProposalsPage() {
   };
 
   return (
-    <DashboardShell>
+    <>
       <div className="space-y-6 page-transition">
         <div>
           <h1 className="text-3xl font-bold text-white">My Proposals</h1>
@@ -73,6 +72,6 @@ export default async function ClientProposalsPage() {
           )}
         </div>
       </div>
-    </DashboardShell>
+    </>
   );
 }

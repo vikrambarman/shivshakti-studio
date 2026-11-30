@@ -1,6 +1,5 @@
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
-import { DashboardShell } from "@/components/layout/dashboard-shell";
 import { Button } from "@/components/ui/button";
 import { Plus, Users } from "lucide-react";
 import { TeamMembersList } from "@/components/team/team-members-list";
@@ -16,25 +15,25 @@ export default async function TeamPage() {
   const res = await listTeamMembersAction();
 if (!res.success) {
   return (
-    <DashboardShell>
+    <>
       <div className="page-transition p-8 text-center text-red-300">
         {res.error}
       </div>
-    </DashboardShell>
+    </>
   );
 }
 if (!res.data) {
   return (
-    <DashboardShell>
+    <>
       <div className="page-transition p-8 text-center text-red-300">
         Failed to load team data
       </div>
-    </DashboardShell>
+    </>
   );
 }
 
   return (
-    <DashboardShell>
+    <>
       <div className="page-transition space-y-6">
         <div className="flex items-center justify-between">
           <div>
@@ -63,7 +62,7 @@ if (!res.data) {
         <PendingInvites invites={res.data.pendingInvites} />
         <TeamMembersList members={res.data.members} currentUserId={session.user.id} />
       </div>
-    </DashboardShell>
+    </>
   );
 }
 
