@@ -63,39 +63,40 @@ export function ServicesExperience({ rateCard: rc }: { rateCard: RateCard }) {
 
   return (
     <div style={{ position: "relative", background: "#08060f", color: "#f4f1ff", isolation: "isolate", overflow: "hidden" }}>
-  {/* Aurora backgrounds */}
-  <div style={{
-    position: "absolute",
-    top: "-140px",
-    left: "-100px",
-    width: "520px",
-    height: "520px",
-    borderRadius: "999px",
-    filter: "blur(90px)",
-    background: "rgba(99,102,241,.42)",
-    pointerEvents: "none",
-    zIndex: -1,
-  }} />
-  <div style={{
-    position: "absolute",
-    top: "380px",
-    right: "-160px",
-    width: "560px",
-    height: "560px",
-    borderRadius: "999px",
-    filter: "blur(90px)",
-    background: "rgba(236,72,153,.28)",
-    pointerEvents: "none",
-    zIndex: -1,
-    animation: "drift 22s ease-in-out infinite alternate",
-  }} />
-  <style>{`
-  @keyframes drift {
-    0% { transform: translate3d(0, 0, 0) scale(1); }
-    50% { transform: translate3d(34px, -26px, 0) scale(1.12); }
-    100% { transform: translate3d(-24px, 22px, 0) scale(0.96); }
-  }
-`}</style>
+      {/* Aurora backgrounds */}
+      <div style={{
+        position: "absolute",
+        top: "-140px",
+        left: "-100px",
+        width: "520px",
+        height: "520px",
+        borderRadius: "999px",
+        filter: "blur(90px)",
+        background: "rgba(99,102,241,.42)",
+        pointerEvents: "none",
+        zIndex: -1,
+      }} />
+      <div style={{
+        position: "absolute",
+        top: "380px",
+        right: "-160px",
+        width: "560px",
+        height: "560px",
+        borderRadius: "999px",
+        filter: "blur(90px)",
+        background: "rgba(236,72,153,.28)",
+        pointerEvents: "none",
+        zIndex: -1,
+        animation: "drift 22s ease-in-out infinite alternate",
+      }} />
+      <style>{`
+        @keyframes drift {
+          0% { transform: translate3d(0, 0, 0) scale(1); }
+          50% { transform: translate3d(34px, -26px, 0) scale(1.12); }
+          100% { transform: translate3d(-24px, 22px, 0) scale(0.96); }
+        }
+      `}</style>
+
       {/* HERO */}
       <section className="relative mx-auto max-w-7xl px-4 pb-14 pt-16 sm:px-6 sm:pt-24 lg:px-8">
         <div className="grid items-center gap-12 lg:grid-cols-[1.05fr_0.95fr]">
@@ -103,19 +104,30 @@ export function ServicesExperience({ rateCard: rc }: { rateCard: RateCard }) {
             <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-[#a88bfa3d] bg-[#150f28cc] px-3.5 py-1.5 text-[12px] text-[#c4b5fd]">
               <Sparkles className="h-3.5 w-3.5" /> {rc.industries.length} industries · 3 solution types · live pricing
             </div>
-            <h1 className="text-[2.6rem] font-bold leading-[1.06] tracking-tight sm:text-6xl">
-              {rc.hero.headline}<br /><span className={s.gradientText}>{rc.hero.highlight}</span><br />{rc.hero.tail}
+            {/* ✅ Mobile-responsive heading */}
+            <h1 className="text-4xl font-bold leading-[1.1] tracking-tight sm:text-5xl lg:text-6xl">
+              {rc.hero.headline}<br />
+              <span className={s.gradientText}>{rc.hero.highlight}</span><br />
+              {rc.hero.tail}
             </h1>
-            <p className="mt-6 max-w-xl text-[16px] leading-relaxed text-[#a99fc7]">{rc.hero.sub || "Pick your category, choose website, app or both, and watch a real estimate build itself — from our actual rate card."}</p>
-            <div className="mt-8 flex flex-wrap items-center gap-3">
-              <a href="#configure" className={cn(s.cta, s.focus, "inline-flex h-12 items-center gap-2 rounded-xl px-6 text-[15px] font-semibold")}>Configure your build <ArrowRight className="h-4 w-4" /></a>
-              <a href="#rates" className={cn(s.focus, "inline-flex h-12 items-center gap-2 rounded-xl border border-[#a88bfa3d] px-6 text-[15px] font-medium transition hover:border-[#a88bfa80] hover:bg-[#150f28]")}>
+            <p className="mt-6 max-w-xl text-base leading-relaxed text-[#a99fc7] sm:text-[16px]">
+              {rc.hero.sub || "Pick your category, choose website, app or both, and watch a real estimate build itself — from our actual rate card."}
+            </p>
+            {/* ✅ Mobile-friendly buttons */}
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+              <a href="#configure" className={cn(s.cta, s.focus, "inline-flex h-12 items-center justify-center gap-2 rounded-xl px-6 text-[15px] font-semibold sm:w-auto")}>
+                Configure your build <ArrowRight className="h-4 w-4" />
+              </a>
+              <a href="#rates" className={cn(s.focus, "inline-flex h-12 items-center justify-center gap-2 rounded-xl border border-[#a88bfa3d] px-6 text-[15px] font-medium transition hover:border-[#a88bfa80] hover:bg-[#150f28] sm:w-auto")}>
                 <IndianRupee className="h-4 w-4" /> Full rate card
               </a>
             </div>
-            <div className="mt-9 flex flex-wrap gap-x-7 gap-y-3 text-[13px] text-[#a99fc7]">
+            {/* ✅ Mobile-friendly trust badges */}
+            <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:gap-x-7">
               {["Fixed-price written proposal", "You own the source code", "Ambikapur-based team"].map((t) => (
-                <span key={t} className="inline-flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-[#2dd4bf]" /> {t}</span>
+                <span key={t} className="inline-flex items-center gap-2 text-[13px] text-[#a99fc7]">
+                  <CheckCircle2 className="h-4 w-4 flex-shrink-0 text-[#2dd4bf]" /> {t}
+                </span>
               ))}
             </div>
           </Reveal>
@@ -152,7 +164,9 @@ export function ServicesExperience({ rateCard: rc }: { rateCard: RateCard }) {
                 </div>
                 <div className="mt-5 space-y-1.5 border-t border-[#a88bfa26] pt-4">
                   {e.industry.modules.slice(0, 4).map((m) => (
-                    <div key={m} className="flex items-center gap-2 text-[13px] text-[#c9c1e4]"><Check className="h-3.5 w-3.5 flex-none text-[#2dd4bf]" /> {m}</div>
+                    <div key={m} className="flex items-center gap-2 text-[13px] text-[#c9c1e4]">
+                      <Check className="h-3.5 w-3.5 flex-shrink-0 text-[#2dd4bf]" /> {m}
+                    </div>
                   ))}
                 </div>
                 <p className="mt-4 text-[11px] leading-relaxed text-[#6f6690]">Ref {ref} — adjust anything below and this number moves instantly.</p>
@@ -181,11 +195,14 @@ export function ServicesExperience({ rateCard: rc }: { rateCard: RateCard }) {
 
           <div className="mt-12 grid gap-6 lg:grid-cols-[minmax(0,1fr)_398px]">
             <div className="space-y-5">
-              {/* industry picker */}
+              {/* Industry picker */}
               <Reveal>
                 <div className={cn(s.panel, "p-5 sm:p-6")}>
-                  <div className="flex flex-wrap items-center justify-between gap-3">
-                    <div><h3 className="text-[15px] font-bold">Business category</h3><p className="text-[12px] text-[#6f6690]">Sets included modules and the base rate.</p></div>
+                  <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                    <div>
+                      <h3 className="text-[15px] font-bold">Business category</h3>
+                      <p className="text-[12px] text-[#6f6690]">Sets included modules and the base rate.</p>
+                    </div>
                     <div className="relative w-full sm:w-64">
                       <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#5d5480]" />
                       <input value={query} onChange={(ev) => setQuery(ev.target.value)} placeholder={`Search ${rc.industries.length} categories…`} aria-label="Search business categories" className={cn(inputCls, "pl-9")} />
@@ -193,9 +210,10 @@ export function ServicesExperience({ rateCard: rc }: { rateCard: RateCard }) {
                   </div>
                   <div className={cn(s.scroll, "mt-4 max-h-[268px] overflow-y-auto pr-2")}>
                     {filteredIndustries.length === 0 ? (
-                      <p className="py-8 text-center text-[13px] text-[#6f6690]">No category matches “{query}”.</p>
+                      <p className="py-8 text-center text-[13px] text-[#6f6690]">No category matches "{query}".</p>
                     ) : (
-                      <div className="grid gap-2.5 sm:grid-cols-2 xl:grid-cols-3">
+                      /* ✅ Mobile: 2 columns on small screens */
+                      <div className="grid gap-2.5 grid-cols-1 sm:grid-cols-2 xl:grid-cols-3">
                         {filteredIndustries.map((i) => {
                           const Icon = getIcon(i.iconKey);
                           const on = cfg.industryId === i.id;
@@ -225,11 +243,12 @@ export function ServicesExperience({ rateCard: rc }: { rateCard: RateCard }) {
                 </div>
               </Reveal>
 
-              {/* solution type */}
+              {/* Solution type */}
               <Reveal>
                 <div className={cn(s.panel, "p-5 sm:p-6")}>
                   <h3 className="text-[15px] font-bold">What should we build?</h3>
-                  <div className="mt-4 grid gap-3 md:grid-cols-3">
+                  {/* ✅ Mobile: Stack vertically, desktop: 3 columns */}
+                  <div className="mt-4 grid gap-3 grid-cols-1 md:grid-cols-3">
                     {rc.solutions.map((sol) => {
                       const Icon = TYPE_ICON[sol.id];
                       const on = cfg.type === sol.id;
@@ -253,18 +272,19 @@ export function ServicesExperience({ rateCard: rc }: { rateCard: RateCard }) {
                   </div>
                   {cfg.type === "combo" && e.savings > 0 && (
                     <div className="mt-4 flex items-center gap-2.5 rounded-xl border border-[#2dd4bf3d] bg-[#2dd4bf14] px-4 py-3 text-[13px] text-[#5eead4]">
-                      <TrendingUp className="h-4 w-4 flex-none" /> Shared backend saves <strong className="tabular-nums">{inr(e.savings)}</strong> versus building separately ({inr(e.separateCost)}).
+                      <TrendingUp className="h-4 w-4 flex-shrink-0" /> Shared backend saves <strong className="tabular-nums">{inr(e.savings)}</strong> versus building separately ({inr(e.separateCost)}).
                     </div>
                   )}
                 </div>
               </Reveal>
 
-              {/* tier + scale + pages */}
+              {/* Tier + Scale + Pages */}
               <Reveal>
                 <div className={cn(s.panel, "space-y-6 p-5 sm:p-6")}>
                   <div>
                     <h3 className="text-[15px] font-bold">Design tier</h3>
-                    <div className="mt-3 grid gap-2.5 sm:grid-cols-3">
+                    {/* ✅ Mobile: Stack, tablet+: 3 columns */}
+                    <div className="mt-3 grid gap-2.5 grid-cols-1 sm:grid-cols-3">
                       {rc.tiers.map((t) => {
                         const on = cfg.tierId === t.id;
                         return (
@@ -290,7 +310,7 @@ export function ServicesExperience({ rateCard: rc }: { rateCard: RateCard }) {
                     <input type="range" min={0} max={rc.scaleStops.length - 1} step={1} value={cfg.scale}
                       onChange={(ev) => patch({ scale: Number(ev.target.value) })} aria-label="Business scale"
                       className={cn(s.track, "mt-2")} style={{ ["--fill" as string]: `${(cfg.scale / (rc.scaleStops.length - 1)) * 100}%` }} />
-                    <div className="flex justify-between gap-1">
+                    <div className="flex flex-wrap justify-between gap-1">
                       {rc.scaleStops.map((st, i) => (
                         <button key={st.label} type="button" onClick={() => patch({ scale: i })}
                           className={cn(s.focus, "flex-1 rounded-md px-1 py-1 text-center text-[10.5px] leading-tight transition", i === cfg.scale ? "font-bold text-[#f4f1ff]" : "text-[#6f6690] hover:text-[#a99fc7]")}>
@@ -311,14 +331,18 @@ export function ServicesExperience({ rateCard: rc }: { rateCard: RateCard }) {
                 </div>
               </Reveal>
 
-              {/* addons */}
+              {/* Addons */}
               <Reveal>
                 <div className={cn(s.panel, "p-5 sm:p-6")}>
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div><h3 className="text-[15px] font-bold">Add-ons</h3><p className="text-[12px] text-[#6f6690]">Toggle what you need — priced for your solution type.</p></div>
+                    <div>
+                      <h3 className="text-[15px] font-bold">Add-ons</h3>
+                      <p className="text-[12px] text-[#6f6690]">Toggle what you need — priced for your solution type.</p>
+                    </div>
                     <span className="rounded-full bg-[#2dd4bf1a] px-2.5 py-1 text-[11px] font-semibold tabular-nums text-[#5eead4]">{cfg.addonIds.length} selected · {inr(e.addonsCost)}</span>
                   </div>
-                  <div className="mt-4 grid gap-2.5 sm:grid-cols-2">
+                  {/* ✅ Mobile: 1 column, tablet+: 2 columns */}
+                  <div className="mt-4 grid gap-2.5 grid-cols-1 sm:grid-cols-2">
                     {rc.addons.map((a) => {
                       const Icon = getIcon(a.iconKey);
                       const on = cfg.addonIds.includes(a.id);
@@ -339,9 +363,9 @@ export function ServicesExperience({ rateCard: rc }: { rateCard: RateCard }) {
                 </div>
               </Reveal>
 
-              {/* delivery + care */}
+              {/* Delivery + Care */}
               <Reveal>
-                <div className={cn(s.panel, "grid gap-6 p-5 sm:p-6 md:grid-cols-2")}>
+                <div className={cn(s.panel, "grid gap-6 p-5 sm:p-6 grid-cols-1 md:grid-cols-2")}>
                   <div>
                     <h3 className="text-[15px] font-bold">Delivery speed</h3>
                     <div className="mt-3 flex rounded-xl border border-[#a88bfa26] bg-[#0a0714] p-1">
@@ -382,8 +406,8 @@ export function ServicesExperience({ rateCard: rc }: { rateCard: RateCard }) {
               </Reveal>
             </div>
 
-            {/* QUOTE RAIL */}
-            <div className="lg:relative">
+            {/* ✅ QUOTE RAIL: Hidden on mobile (mobile bar shows key info) */}
+            <div className="hidden lg:block lg:relative">
               <div className="lg:sticky lg:top-24">
                 <Reveal delay={80}>
                   <QuotePanel e={e} cfg={cfg} rc={rc} reference={ref} copied={copied} onCopy={doCopy} onDownload={() => downloadText(`${ref}-estimate.txt`, text)} onEnquire={() => setModal(true)} />
@@ -400,7 +424,7 @@ export function ServicesExperience({ rateCard: rc }: { rateCard: RateCard }) {
           <Reveal><SectionHead eyebrow="Step 2 — compare" title="The whole rate card," accent="nothing hidden" copy="Starting prices per category. Sort any column, then click a row to load it into the configurator." /></Reveal>
           <Reveal delay={80}>
             <div className={cn(s.panel, "mt-10 overflow-hidden")}>
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#a88bfa26] p-4">
+              <div className="flex flex-col gap-3 border-b border-[#a88bfa26] p-4 sm:flex-row sm:items-center sm:justify-between">
                 <div className="relative w-full sm:w-72">
                   <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#5d5480]" />
                   <input value={matrixQuery} onChange={(ev) => setMatrixQuery(ev.target.value)} placeholder="Filter categories…" aria-label="Filter rate card" className={cn(inputCls, "pl-9")} />
@@ -414,36 +438,42 @@ export function ServicesExperience({ rateCard: rc }: { rateCard: RateCard }) {
                   ))}
                 </div>
               </div>
+              {/* ✅ Mobile: Horizontal scroll with visual hint */}
               <div className={cn(s.scroll, "max-h-[560px] overflow-auto")}>
-                <table className="w-full min-w-[640px] text-sm">
-                  <thead className="sticky top-0 z-10 bg-[#150f28] text-[11px] uppercase tracking-wider text-[#8b81ad]">
-                    <tr>
-                      <th className="px-5 py-3 text-left font-semibold">Category</th>
-                      <th className="px-5 py-3 text-right font-semibold text-[#a5b4fc]">Website</th>
-                      <th className="px-5 py-3 text-right font-semibold text-[#f9a8d4]">Mobile app</th>
-                      <th className="px-5 py-3 text-right font-semibold text-[#5eead4]">Website + app</th>
-                      <th className="px-5 py-3 text-right font-semibold">Load</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-[#a88bfa1a]">
-                    {matrixRows.map(({ i, website, app, combo }) => (
-                      <tr key={i.id} className={cn(s.row, "cursor-pointer hover:bg-[#1d1536]", cfg.industryId === i.id && "bg-[#1d153699]")} onClick={() => pickIndustry(i.id, true)}>
-                        <td className="px-5 py-3.5">
-                          <div className="flex items-center gap-3">
-                            <span className="flex h-8 w-8 flex-none items-center justify-center rounded-lg" style={{ background: `${i.accent}1f`, color: i.accent }}>
-  {(() => { const Icon = getIcon(i.iconKey); return <Icon className="h-4 w-4" />; })()}
-</span>
-                            <span><span className="block font-semibold">{i.name}</span><span className="block text-[11px] text-[#6f6690]">{i.includedPages} pages included · {i.modules.length} modules</span></span>
-                          </div>
-                        </td>
-                        <td className="px-5 py-3.5 text-right font-medium tabular-nums text-[#c9c1e4]">{inr(website)}</td>
-                        <td className="px-5 py-3.5 text-right font-medium tabular-nums text-[#c9c1e4]">{inr(app)}</td>
-                        <td className="px-5 py-3.5 text-right font-bold tabular-nums text-[#5eead4]">{inr(combo)}</td>
-                        <td className="px-5 py-3.5 text-right"><span className="inline-flex items-center gap-1 text-[12px] font-semibold text-[#a5b4fc]">Use <ArrowRight className="h-3 w-3" /></span></td>
+                <div className="min-w-[640px]">
+                  <table className="w-full text-sm">
+                    <thead className="sticky top-0 z-10 bg-[#150f28] text-[11px] uppercase tracking-wider text-[#8b81ad]">
+                      <tr>
+                        <th className="px-5 py-3 text-left font-semibold">Category</th>
+                        <th className="px-5 py-3 text-right font-semibold text-[#a5b4fc]">Website</th>
+                        <th className="px-5 py-3 text-right font-semibold text-[#f9a8d4]">Mobile app</th>
+                        <th className="px-5 py-3 text-right font-semibold text-[#5eead4]">Website + app</th>
+                        <th className="px-5 py-3 text-right font-semibold">Load</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
+                    </thead>
+                    <tbody className="divide-y divide-[#a88bfa1a]">
+                      {matrixRows.map(({ i, website, app, combo }) => (
+                        <tr key={i.id} className={cn(s.row, "cursor-pointer hover:bg-[#1d1536]", cfg.industryId === i.id && "bg-[#1d153699]")} onClick={() => pickIndustry(i.id, true)}>
+                          <td className="px-5 py-3.5">
+                            <div className="flex items-center gap-3">
+                              <span className="flex h-8 w-8 flex-none items-center justify-center rounded-lg" style={{ background: `${i.accent}1f`, color: i.accent }}>
+                                {(() => { const Icon = getIcon(i.iconKey); return <Icon className="h-4 w-4" />; })()}
+                              </span>
+                              <span>
+                                <span className="block font-semibold">{i.name}</span>
+                                <span className="block text-[11px] text-[#6f6690]">{i.includedPages} pages · {i.modules.length} modules</span>
+                              </span>
+                            </div>
+                          </td>
+                          <td className="px-5 py-3.5 text-right font-medium tabular-nums text-[#c9c1e4]">{inr(website)}</td>
+                          <td className="px-5 py-3.5 text-right font-medium tabular-nums text-[#c9c1e4]">{inr(app)}</td>
+                          <td className="px-5 py-3.5 text-right font-bold tabular-nums text-[#5eead4]">{inr(combo)}</td>
+                          <td className="px-5 py-3.5 text-right"><span className="inline-flex items-center gap-1 text-[12px] font-semibold text-[#a5b4fc]">Use <ArrowRight className="h-3 w-3" /></span></td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
               </div>
               <div className="border-t border-[#a88bfa26] bg-[#0a0714] px-5 py-3.5 text-[11.5px] leading-relaxed text-[#6f6690]">
                 Starting rates, exclusive of GST. Final price is fixed in a written proposal after a free discovery call.
@@ -456,7 +486,8 @@ export function ServicesExperience({ rateCard: rc }: { rateCard: RateCard }) {
       {/* ASSURANCES */}
       <section className="relative px-4 py-16 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-7xl">
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {/* ✅ Mobile: 1 column, tablet: 2, desktop: 4 */}
+          <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
             {[
               { icon: ShieldCheck, t: "Fixed scope, fixed price", c: "The proposal number does not move unless you change the scope.", a: "#2dd4bf" },
               { icon: IndianRupee, t: "Transparent line items", c: "Every module, add-on and tax line is itemised.", a: "#f59e0b" },
@@ -485,9 +516,14 @@ export function ServicesExperience({ rateCard: rc }: { rateCard: RateCard }) {
               <div className="relative">
                 <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">Your estimate is <span className={s.gradientText}>{inr(e.total)}</span></h2>
                 <p className="mx-auto mt-4 max-w-xl text-[15px] leading-relaxed text-[#a99fc7]">Send this exact configuration to us. We will reply with a fixed-price proposal, usually within one working day.</p>
-                <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-                  <button type="button" onClick={() => setModal(true)} className={cn(s.cta, s.focus, "inline-flex h-12 items-center gap-2 rounded-xl px-7 text-[15px] font-semibold")}><Send className="h-4 w-4" /> Send this configuration</button>
-                  <Link href="/contact" className={cn(s.focus, "inline-flex h-12 items-center gap-2 rounded-xl border border-[#a88bfa3d] px-7 text-[15px] font-medium transition hover:border-[#a88bfa80] hover:bg-[#150f28]")}>Talk to us first <ArrowRight className="h-4 w-4" /></Link>
+                {/* ✅ Mobile: Stack buttons */}
+                <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-center">
+                  <button type="button" onClick={() => setModal(true)} className={cn(s.cta, s.focus, "inline-flex h-12 items-center justify-center gap-2 rounded-xl px-7 text-[15px] font-semibold sm:w-auto")}>
+                    <Send className="h-4 w-4" /> Send this configuration
+                  </button>
+                  <Link href="/contact" className={cn(s.focus, "inline-flex h-12 items-center justify-center gap-2 rounded-xl border border-[#a88bfa3d] px-7 text-[15px] font-medium transition hover:border-[#a88bfa80] hover:bg-[#150f28] sm:w-auto")}>
+                    Talk to us first <ArrowRight className="h-4 w-4" />
+                  </Link>
                 </div>
                 <p className="mt-6 text-[11.5px] text-[#6f6690]">Free consultation · No obligation · Ref {ref}</p>
               </div>
@@ -506,7 +542,9 @@ export function ServicesExperience({ rateCard: rc }: { rateCard: RateCard }) {
           <button type="button" onClick={doCopy} aria-label="Copy estimate" className={cn(s.focus, "flex h-11 w-11 flex-none items-center justify-center rounded-xl border border-[#a88bfa3d] text-[#a99fc7]")}>
             {copied ? <Check className="h-4 w-4 text-[#2dd4bf]" /> : <Copy className="h-4 w-4" />}
           </button>
-          <button type="button" onClick={() => setModal(true)} className={cn(s.cta, s.focus, "flex h-11 flex-none items-center gap-1.5 rounded-xl px-5 text-[14px] font-semibold")}>Get quote <ArrowRight className="h-4 w-4" /></button>
+          <button type="button" onClick={() => setModal(true)} className={cn(s.cta, s.focus, "flex h-11 flex-none items-center gap-1.5 rounded-xl px-5 text-[14px] font-semibold")}>
+            Get quote <ArrowRight className="h-4 w-4" />
+          </button>
         </div>
       </div>
       <div className="h-20 lg:hidden" />
@@ -640,11 +678,11 @@ function InquiryModal({ cfg, e, reference, text, onClose }: { cfg: Config; e: Es
                 <button type="button" onClick={onClose} aria-label="Close" className={cn(s.focus, "flex h-9 w-9 flex-none items-center justify-center rounded-lg border border-[#a88bfa26] text-[#a99fc7] transition hover:border-[#fb718580] hover:text-[#fb7185]")}><X className="h-4 w-4" /></button>
               </div>
               <div className="space-y-4 p-5">
-                <div className="grid gap-4 sm:grid-cols-2">
+                <div className="grid gap-4 grid-cols-1 sm:grid-cols-2">
                   <Field label="Your name"><input ref={firstRef} value={form.name} onChange={set("name")} className={inputCls} placeholder="Vikram Sharma" autoComplete="name" /></Field>
                   <Field label="Business name" hint="Optional"><input value={form.companyName} onChange={set("companyName")} className={inputCls} placeholder="Sharma Academy" autoComplete="organization" /></Field>
                 </div>
-                <div className="grid gap-4 sm:grid-cols-2">
+                <div className="grid gap-4 grid-cols-1 sm:grid-cols-2">
                   <Field label="Email"><input value={form.email} onChange={set("email")} type="email" className={inputCls} placeholder="you@business.in" autoComplete="email" /></Field>
                   <Field label="Phone"><input value={form.phone} onChange={set("phone")} type="tel" className={inputCls} placeholder="98765 43210" autoComplete="tel" /></Field>
                 </div>
