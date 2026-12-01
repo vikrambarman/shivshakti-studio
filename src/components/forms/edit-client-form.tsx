@@ -32,10 +32,20 @@ export function EditClientForm({ open, onOpenChange, client }: EditClientFormPro
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
 
-  const [form, setForm] = useState(client);
+  const [form, setForm] = useState({
+    companyName: client.companyName,
+    contactPerson: client.contactPerson,
+    email: client.email,
+    phone: client.phone,
+    gstin: client.gstin ?? undefined,
+    address: client.address ?? undefined,
+    city: client.city ?? undefined,
+    state: client.state ?? undefined,
+    pincode: client.pincode ?? undefined,
+  });
 
-  const handleChange = (field: string, value: string) => {
-    setForm((prev) => ({ ...prev, [field]: value }));
+  const handleChange = (field: keyof typeof form, value: string) => {
+    setForm((prev) => ({ ...prev, [field]: value || undefined }));
   };
 
   async function handleSubmit(e: React.FormEvent) {
@@ -45,7 +55,7 @@ export function EditClientForm({ open, onOpenChange, client }: EditClientFormPro
     setSuccess(null);
 
     const res = await updateClientAction(client.id, form);
-    
+
     setLoading(false);
     if (res.success) {
       setSuccess("Client updated successfully!");
@@ -69,47 +79,88 @@ export function EditClientForm({ open, onOpenChange, client }: EditClientFormPro
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
               <Label className="text-white/80">Company Name</Label>
-              <Input value={form.companyName} onChange={(e) => handleChange("companyName", e.target.value)} className="border-white/10 bg-white/5 text-white" required />
+              <Input
+                value={form.companyName}
+                onChange={(e) => setForm((prev) => ({ ...prev, companyName: e.target.value }))}
+                className="border-white/10 bg-white/5 text-white"
+                required
+              />
             </div>
             <div className="space-y-2">
               <Label className="text-white/80">Contact Person</Label>
-              <Input value={form.contactPerson} onChange={(e) => handleChange("contactPerson", e.target.value)} className="border-white/10 bg-white/5 text-white" required />
+              <Input
+                value={form.contactPerson}
+                onChange={(e) => setForm((prev) => ({ ...prev, contactPerson: e.target.value }))}
+                className="border-white/10 bg-white/5 text-white"
+                required
+              />
             </div>
           </div>
 
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
               <Label className="text-white/80">Email</Label>
-              <Input type="email" value={form.email} onChange={(e) => handleChange("email", e.target.value)} className="border-white/10 bg-white/5 text-white" required />
+              <Input
+                type="email"
+                value={form.email}
+                onChange={(e) => setForm((prev) => ({ ...prev, email: e.target.value }))}
+                className="border-white/10 bg-white/5 text-white"
+                required
+              />
             </div>
             <div className="space-y-2">
               <Label className="text-white/80">Phone</Label>
-              <Input value={form.phone} onChange={(e) => handleChange("phone", e.target.value)} className="border-white/10 bg-white/5 text-white" required />
+              <Input
+                value={form.phone}
+                onChange={(e) => setForm((prev) => ({ ...prev, phone: e.target.value }))}
+                className="border-white/10 bg-white/5 text-white"
+                required
+              />
             </div>
           </div>
 
           <div className="space-y-2">
             <Label className="text-white/80">GSTIN (Optional)</Label>
-            <Input value={form.gstin || ""} onChange={(e) => handleChange("gstin", e.target.value)} className="border-white/10 bg-white/5 text-white" />
+            <Input
+              value={form.gstin ?? ""}
+              onChange={(e) => handleChange("gstin", e.target.value)}
+              className="border-white/10 bg-white/5 text-white"
+            />
           </div>
 
           <div className="space-y-2">
             <Label className="text-white/80">Address</Label>
-            <Input value={form.address || ""} onChange={(e) => handleChange("address", e.target.value)} className="border-white/10 bg-white/5 text-white" />
+            <Input
+              value={form.address ?? ""}
+              onChange={(e) => handleChange("address", e.target.value)}
+              className="border-white/10 bg-white/5 text-white"
+            />
           </div>
 
           <div className="grid grid-cols-3 gap-4">
             <div className="space-y-2">
               <Label className="text-white/80">City</Label>
-              <Input value={form.city || ""} onChange={(e) => handleChange("city", e.target.value)} className="border-white/10 bg-white/5 text-white" />
+              <Input
+                value={form.city ?? ""}
+                onChange={(e) => handleChange("city", e.target.value)}
+                className="border-white/10 bg-white/5 text-white"
+              />
             </div>
             <div className="space-y-2">
               <Label className="text-white/80">State</Label>
-              <Input value={form.state || ""} onChange={(e) => handleChange("state", e.target.value)} className="border-white/10 bg-white/5 text-white" />
+              <Input
+                value={form.state ?? ""}
+                onChange={(e) => handleChange("state", e.target.value)}
+                className="border-white/10 bg-white/5 text-white"
+              />
             </div>
             <div className="space-y-2">
               <Label className="text-white/80">Pincode</Label>
-              <Input value={form.pincode || ""} onChange={(e) => handleChange("pincode", e.target.value)} className="border-white/10 bg-white/5 text-white" />
+              <Input
+                value={form.pincode ?? ""}
+                onChange={(e) => handleChange("pincode", e.target.value)}
+                className="border-white/10 bg-white/5 text-white"
+              />
             </div>
           </div>
 
@@ -117,7 +168,9 @@ export function EditClientForm({ open, onOpenChange, client }: EditClientFormPro
           {success && <p className="text-sm text-emerald-400">{success}</p>}
 
           <div className="flex justify-end gap-3 pt-4 border-t border-white/10">
-            <Button type="button" variant="outline" onClick={() => onOpenChange(false)} className="border-white/10 text-white hover:bg-white/10">Cancel</Button>
+            <Button type="button" variant="outline" onClick={() => onOpenChange(false)} className="border-white/10 text-white hover:bg-white/10">
+              Cancel
+            </Button>
             <Button type="submit" disabled={loading} className="gradient-button text-white">
               {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />} Save Changes
             </Button>
