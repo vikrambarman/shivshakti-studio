@@ -5,7 +5,7 @@ import { auth } from "@/lib/auth";
 const publicRoutes = [
   "/", "/login", "/register", "/services", "/portfolio", "/contact",
   "/privacy", "/terms", "/refund", "/accept-invite",
-  "/forgot-password", "/reset-password", "/verify-otp",
+  "/forgot-password", "/reset-password", "/verify-otp", "/api/keep-alive",
 ];
 const adminRoutes = [
   "/dashboard", "/catalog", "/clients", "/projects", "/billing",

@@ -19,6 +19,7 @@
     "@cashfreepayments/cashfree-js": "^1.0.7",
     "@hookform/resolvers": "^7.0.9",
     "@prisma/client": "^5.22.0",
+    "@vercel/analytics": "^2.0.1",
     "bcryptjs": "^3.0.3",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
