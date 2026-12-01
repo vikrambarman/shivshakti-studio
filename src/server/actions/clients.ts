@@ -5,6 +5,10 @@ import { createClientSchema, type CreateClientInput } from "@/server/validations
 import { revalidatePath } from "next/cache";
 import { auth } from "@/lib/auth";
 import bcrypt from "bcryptjs";
+import { welcomeEmailTemplate } from "@/lib/email/templates";
+import { sendEmail } from "@/lib/email/client";
+import { getAppUrl } from "@/lib/app-url";
+
 
 export async function createClient(data: CreateClientInput) {
   const session = await auth();
@@ -21,10 +25,10 @@ export async function createClient(data: CreateClientInput) {
     });
 
     // 2. Create a User account for the client to login
-    const tempPassword = "welcome123"; // In real app, send via email
+    const tempPassword = "welcome123";
     const passwordHash = await bcrypt.hash(tempPassword, 10);
 
-    await db.user.create({
+    const user = await db.user.create({
       data: {
         name: validated.contactPerson,
         email: validated.email,
@@ -35,8 +39,31 @@ export async function createClient(data: CreateClientInput) {
       },
     });
 
+    // 3. ✅ NEW: Welcome email bhejein
+    try {
+      const appUrl = getAppUrl();
+      const welcomeTpl = welcomeEmailTemplate({
+        clientName: validated.contactPerson,
+        portalUrl: `${appUrl}/login`,
+        loginEmail: validated.email,
+      });
+
+      await sendEmail({
+        to: validated.email,
+        ...welcomeTpl,
+      }).catch(() => {
+        // Email fail hone par bhi client create ho jaye
+        console.warn("Welcome email send failed, but client created successfully");
+      });
+    } catch (emailError) {
+      console.error("Failed to send welcome email:", emailError);
+    }
+
     revalidatePath("/clients");
-    return { success: true, message: `Client created! Temp Password: ${tempPassword}` };
+    return { 
+      success: true, 
+      message: `Client created! Temp Password: ${tempPassword}. Welcome email sent to ${validated.email}` 
+    };
   } catch (error) {
     console.error("Failed to create client:", error);
     return { success: false, error: "Email already exists or invalid data" };

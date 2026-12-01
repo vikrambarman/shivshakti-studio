@@ -418,6 +418,11 @@ export async function sendInvoiceEmailAction(invoiceId: string): Promise<ActionR
       total: invoice.totalAmount,
       dueDate: invoice.dueDate,
       payUrl: `${appUrl}/invoices/${invoice.id}`,
+      // ✅ NEW: Items list pass karein
+      items: invoice.items.map((i) => ({ 
+        description: i.description, 
+        amount: i.amount 
+      })),
     });
 
     await sendEmail({ to: invoice.client.email, ...tpl });
@@ -438,7 +443,7 @@ export async function sendInvoiceEmailAction(invoiceId: string): Promise<ActionR
 
 /** Internal: webhook/sync/offline ke baad receipt email + PDF attachment */
 export async function sendReceiptEmail(receiptId: string) {
-  const { receipt, invoice, bytes } = await getReceiptPdfData(receiptId);
+  const { receipt, invoice, payment, bytes } = await getReceiptPdfData(receiptId);
   const appUrl = getAppUrl();
 
   const tpl = receiptEmailTemplate({
@@ -448,6 +453,9 @@ export async function sendReceiptEmail(receiptId: string) {
     amount: receipt.amount,
     balance: Math.max(0, roundMoney(invoice.totalAmount - invoice.amountPaid)),
     portalUrl: `${appUrl}/invoices/${invoice.id}`,
+    paymentMethod: payment?.method === "UNKNOWN" ? "Online Payment" : payment?.method,
+    transactionId: payment?.cashfreePaymentId || payment?.gatewayReference || undefined,
+    paidAt: payment?.settledAt || receipt.issuedAt,
   });
 
   await sendEmail({

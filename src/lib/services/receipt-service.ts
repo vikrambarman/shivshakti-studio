@@ -34,5 +34,6 @@ export async function getReceiptPdfData(receiptId: string) {
     reference: payment.gatewayReference ?? payment.cashfreePaymentId,
   });
 
-  return { receipt, invoice, bytes };
+    return { receipt, invoice, payment, bytes };
+
 }

@@ -8,6 +8,7 @@ import { AppError, toErrorMessage, type ActionResult } from "@/lib/errors";
 import { sendEmail } from "@/lib/email/client";
 import { audit } from "@/lib/audit";
 import { z } from "zod";
+import { otpEmailTemplate } from "@/lib/email/templates";
 
 const OTP_LENGTH = 6;
 const OTP_EXPIRY_MINUTES = 10;
@@ -73,31 +74,19 @@ export async function sendOtpAction(
       },
     });
 
-    // Send email (skip in dev mode without Resend)
+        // Send email (skip in dev mode without Resend)
     if (!isDevMode()) {
-      const subject =
-        data.purpose === "LOGIN_2FA"
-          ? "Your Login OTP"
-          : data.purpose === "PASSWORD_RESET"
-            ? "Password Reset OTP"
-            : "Email Verification OTP";
+      // ✅ NEW: otpEmailTemplate use karein
+      const tpl = otpEmailTemplate({
+        otp: code,
+        purpose: data.purpose,
+        expiryMinutes: OTP_EXPIRY_MINUTES,
+      });
 
       await sendEmail({
         to: data.email,
-        subject,
-        html: `
-          <div style="font-family:Inter,Arial,sans-serif;padding:24px;background:#09090b;color:#fafafa">
-            <div style="max-width:500px;margin:auto;background:#18181b;padding:32px;border-radius:16px;border:1px solid rgba(255,255,255,.1)">
-              <h2 style="margin:0 0 16px">${subject}</h2>
-              <p style="color:#d4d4d8">Your OTP code is:</p>
-              <div style="margin:24px 0;padding:16px;background:linear-gradient(135deg,#6366f1,#a855f7);border-radius:12px;text-align:center">
-                <span style="font-size:32px;font-weight:700;letter-spacing:8px;color:#fff">${code}</span>
-              </div>
-              <p style="color:#a1a1aa;font-size:13px">This code expires in ${OTP_EXPIRY_MINUTES} minutes.</p>
-              <p style="color:#71717a;font-size:12px;margin-top:16px">If you didn't request this, please ignore this email.</p>
-            </div>
-          </div>
-        `,
+        subject: tpl.subject,
+        html: tpl.html,
       });
     }
 
