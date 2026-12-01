@@ -41,11 +41,6 @@ export default async function NotFound() {
                 <HomeIcon className="mr-2 h-4 w-4" /> {homeLabel}
               </Button>
             </Link>
-            <Link href="/contact">
-              <Button variant="outline" className="w-full border-white/20 text-white hover:bg-white/10 sm:w-auto">
-                <Search className="mr-2 h-4 w-4" /> Contact Us
-              </Button>
-            </Link>
           </div>
           {!session?.user && (
             <p className="mt-6 text-xs text-white/40">

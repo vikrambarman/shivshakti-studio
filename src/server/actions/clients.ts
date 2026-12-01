@@ -42,3 +42,47 @@ export async function createClient(data: CreateClientInput) {
     return { success: false, error: "Email already exists or invalid data" };
   }
 }
+
+
+
+export async function updateClientAction(
+  clientId: string,
+  data: {
+    companyName: string;
+    contactPerson: string;
+    email: string;
+    phone: string;
+    gstin?: string;
+    address?: string;
+    city?: string;
+    state?: string;
+    pincode?: string;
+  }
+) {
+  const session = await auth();
+  if (!session || (session.user.role !== "ADMIN" && session.user.role !== "MANAGER")) {
+    throw new Error("Unauthorized");
+  }
+
+  try {
+    await db.client.update({
+      where: { id: clientId },
+      data: {
+        companyName: data.companyName,
+        contactPerson: data.contactPerson,
+        email: data.email,
+        phone: data.phone,
+        gstin: data.gstin,
+        address: data.address,
+        city: data.city,
+        state: data.state,
+        pincode: data.pincode,
+      },
+    });
+    revalidatePath("/clients");
+    revalidatePath(`/clients/${clientId}`);
+    return { success: true, message: "Client updated successfully" };
+  } catch (error) {
+    return { success: false, error: "Failed to update client" };
+  }
+}

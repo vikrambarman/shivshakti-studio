@@ -7,12 +7,20 @@ import { updateMilestoneStatus, updateProjectStatus } from "@/server/actions/pro
 import { CheckCircle, Circle, Clock, Code2, FileText } from "lucide-react";
 import { ProjectStatus, MilestoneStatus } from "@prisma/client";
 
-export default async function AdminProjectDetailPage({ params }: { params: { id: string } }) {
+// ✅ FIX: params ka type Promise<{ id: string }> karein
+export default async function AdminProjectDetailPage({ 
+  params 
+}: { 
+  params: Promise<{ id: string }> 
+}) {
+  // ✅ FIX: params ko await karke id extract karein
+  const { id } = await params;
+
   const session = await auth();
   if (!session || session.user.role === "CLIENT") redirect("/overview");
 
   const project = await db.project.findUnique({
-    where: { id: params.id },
+    where: { id }, // ✅ Ab yeh undefined nahi aayega
     include: { 
       client: true,
       milestones: { orderBy: { order: "asc" } },

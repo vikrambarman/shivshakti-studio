@@ -5,7 +5,15 @@ import { formatDate } from "@/lib/utils";
 import { CheckCircle, Circle, Clock, FileText } from "lucide-react";
 import { MilestoneStatus } from "@prisma/client";
 
-export default async function ClientProjectDetailPage({ params }: { params: { id: string } }) {
+// ✅ FIX: params ka type Promise<{ id: string }> karein
+export default async function ClientProjectDetailPage({ 
+  params 
+}: { 
+  params: Promise<{ id: string }> 
+}) {
+  // ✅ FIX: params ko await karein
+  const { id } = await params;
+
   const session = await auth();
   if (!session || session.user.role !== "CLIENT" || !session.user.clientId) {
     redirect("/login");
@@ -13,8 +21,8 @@ export default async function ClientProjectDetailPage({ params }: { params: { id
 
   const project = await db.project.findFirst({
     where: { 
-      id: params.id,
-      clientId: session.user.clientId, // Security: Client can only see their own projects
+      id, // ✅ Ab yeh undefined nahi aayega
+      clientId: session.user.clientId,
     },
     include: {
       milestones: { orderBy: { order: "asc" } },

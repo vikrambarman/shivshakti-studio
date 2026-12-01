@@ -6,17 +6,25 @@ import { formatCurrency, formatDate } from "@/lib/utils";
 import { updateProposalStatus } from "@/server/actions/proposals";
 import { CheckCircle, XCircle } from "lucide-react";
 
-export default async function ClientProposalPage({ params }: { params: { id: string } }) {
+// ✅ FIX: params ka type Promise<{ id: string }> karein
+export default async function ClientProposalPage({ 
+  params 
+}: { 
+  params: Promise<{ id: string }> 
+}) {
+  // ✅ FIX: params ko await karein
+  const { id } = await params;
+
   const session = await auth();
   if (!session || session.user.role !== "CLIENT") redirect("/login");
 
   const proposal = await db.proposal.findUnique({
-    where: { id: params.id },
+    where: { id }, // ✅ Ab yeh undefined nahi aayega
     include: { client: true },
   });
 
   if (!proposal || proposal.clientId !== session.user.clientId) {
-    notFound(); // Security: Client can only see their own proposals
+    notFound();
   }
 
   const lineItems = proposal.lineItems as any[];

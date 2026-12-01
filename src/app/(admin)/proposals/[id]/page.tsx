@@ -6,12 +6,20 @@ import { updateProposalStatus } from "@/server/actions/proposals";
 import { Button } from "@/components/ui/button";
 import { Send, CheckCircle, XCircle } from "lucide-react";
 
-export default async function AdminProposalDetailPage({ params }: { params: { id: string } }) {
+// ✅ FIX: params ka type Promise<{ id: string }> karein
+export default async function AdminProposalDetailPage({ 
+  params 
+}: { 
+  params: Promise<{ id: string }> 
+}) {
+  // ✅ FIX: params ko await karke id extract karein
+  const { id } = await params;
+
   const session = await auth();
   if (!session || session.user.role === "CLIENT") redirect("/overview");
 
   const proposal = await db.proposal.findUnique({
-    where: { id: params.id },
+    where: { id }, // ✅ Ab yeh undefined nahi aayega
     include: { client: true },
   });
 
